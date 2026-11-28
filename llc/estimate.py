@@ -67,7 +67,7 @@ def head_kl(m, ref, layer: int, h: int, w: dict):
     return ref["neg_ent"] - (ref["p"] * logq).sum(-1)
 
 
-@APP.function(image=IMG, volumes={"/vol": VOL}, gpu="A10", memory=16384, timeout=3600,
+@APP.function(image=IMG, volumes={"/vol": VOL}, gpu="A10", memory=16384, timeout=3600, max_containers=10,
               retries=modal.Retries(max_retries=3, initial_delay=5.0))
 def estimate(model_name: str, dataset: str, layer: int, heads: list[int], step: int) -> dict:
     """SGLD for every head in `heads` at one checkpoint. Each (head, chain) has its own
