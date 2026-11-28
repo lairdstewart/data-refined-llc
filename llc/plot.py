@@ -1,6 +1,6 @@
 """Plot per-head refined LLCs in the layout of Wang et al. 2024 Figure 3.
 
-    uv run modal volume get --force data-refined-llc /llc/results results
+    uv run modal run llc/estimate.py::pull --model-name full --dataset pile --out results
     uv run python llc/plot.py --results results --out fig3.png [--heads 6,7]
 
 Panels: wrLLC on the Pile, drLLC on GitHub, and (GitHub - Pile) / Pile in %,

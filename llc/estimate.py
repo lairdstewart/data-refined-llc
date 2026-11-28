@@ -231,3 +231,29 @@ def check():
 def one(step: int = 20_000, heads: str = "2", dataset: str = "pile", model_name: str = "full"):
     """Single-checkpoint check, e.g. to time an estimate."""
     print(estimate.remote(model_name, dataset, 1, [int(h) for h in heads.split(",")], step))
+
+
+@APP.function(image=IMG, volumes={"/vol": VOL}, timeout=300)
+def collect(model_name: str, dataset: str, layer: int = 1) -> dict:
+    """Small per-step summaries of saved results (llc and per-chain llc only)."""
+    import glob, json, os
+    VOL.reload()
+    out = {}
+    for f in glob.glob(os.path.dirname(result_path(model_name, dataset, layer, 0, 0)).replace("H0", "H*") + "/step_*.json"):
+        r = json.load(open(f))
+        out.setdefault(f.split("/")[-2], []).append({"step": r["step"], "llc": r["llc"], "llc_per_chain": r["llc_per_chain"]})
+    summaries = [json.load(open(f)) for f in glob.glob(f"/vol/llc/summaries/{model_name}_{dataset}_L{layer}_*.json")]
+    return {"results": out, "summaries": summaries}
+
+
+@APP.local_entrypoint()
+def pull(model_name: str = "full", dataset: str = "pile", layer: int = 1, out: str = "results"):
+    """Copy result summaries to out/<model>/<dataset>/L<layer>H<h>/step_*.json for plot.py."""
+    import json, os
+    r = collect.remote(model_name, dataset, layer)
+    for head_dir, rows in r["results"].items():
+        d = os.path.join(out, model_name, dataset, head_dir)
+        os.makedirs(d, exist_ok=True)
+        for row in rows:
+            json.dump(row, open(os.path.join(d, f"step_{row['step']:06d}.json"), "w"))
+    print(json.dumps({"n": {k: len(v) for k, v in r["results"].items()}, "summaries": r["summaries"]}))
