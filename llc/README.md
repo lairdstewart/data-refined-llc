@@ -45,8 +45,10 @@ On the volume `data-refined-llc`:
 - `/llc/results/<model>/<dataset>/L1H<h>/step_XXXXXX.json`: the estimate, per-chain values and loss traces
 - `/llc/summaries/*.json`: GPU seconds per stage
 
-To plot:
+To plot, first copy the results locally (`modal volume get` is blocked from the cloud container, so `pull` goes through a Modal function), once per model and dataset:
 ```
-uv run modal volume get --force data-refined-llc /llc/results results
-uv run python llc/plot.py --results results --induction 2 --out fig3.png
+uv run modal run llc/estimate.py::pull --model-name full-oginit4 --dataset pile --out results
+uv run python llc/plot.py --results results --model full-oginit4 --induction 3,6 --out fig3.png
+uv run python llc/compare.py --results results --heads 3,6 --out compare.png
 ```
+`compare.py` puts the full and no-GitHub models side by side.
