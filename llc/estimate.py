@@ -257,3 +257,23 @@ def pull(model_name: str = "full", dataset: str = "pile", layer: int = 1, out: s
         for row in rows:
             json.dump(row, open(os.path.join(d, f"step_{row['step']:06d}.json"), "w"))
     print(json.dumps({"n": {k: len(v) for k, v in r["results"].items()}, "summaries": r["summaries"]}))
+
+
+@APP.local_entrypoint()
+def export_csv(model_names: str = "full-oginit4,no-GitHub-oginit4", datasets: str = "pile,github", layer: int = 1,
+               out: str = "llc/data/rllc.csv"):
+    """Write every saved estimate for these models and datasets to one CSV (one row per head and step)."""
+    import csv, os
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    n = 0
+    with open(out, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["model", "dataset", "layer", "head", "step", "llc"] + [f"llc_chain{c}" for c in range(NUM_CHAINS)])
+        for model in model_names.split(","):
+            for ds in datasets.split(","):
+                for head_dir, rows in sorted(collect.remote(model, ds, layer)["results"].items()):
+                    for r in sorted(rows, key=lambda r: r["step"]):
+                        w.writerow([model, ds, layer, int(head_dir.split("H")[-1]), r["step"], f"{r['llc']:.6g}"]
+                                   + [f"{v:.6g}" for v in r["llc_per_chain"]])
+                        n += 1
+    print(f"wrote {n} rows to {out}")

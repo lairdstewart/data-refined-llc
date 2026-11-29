@@ -15,6 +15,7 @@ p.add_argument("--models", default="full-oginit4,no-GitHub-oginit4")
 p.add_argument("--labels", default="full,no-GitHub")
 p.add_argument("--layer", type=int, default=1)
 p.add_argument("--heads", default="3,6")
+p.add_argument("--csv", default="", help="read estimates from this CSV (export_csv) instead of --results")
 p.add_argument("--out", default="compare.png")
 a = p.parse_args()
 models, labels = a.models.split(","), a.labels.split(",")
@@ -23,6 +24,10 @@ colors = ["#c0392b", "#e67e22", "#8e44ad", "#2471a3"]
 
 
 def series(model, ds, h):
+    if a.csv:
+        import csv
+        return {int(r["step"]): float(r["llc"]) for r in csv.DictReader(open(a.csv))
+                if r["model"] == model and r["dataset"] == ds and int(r["layer"]) == a.layer and int(r["head"]) == h}
     rows = [json.load(open(f)) for f in glob.glob(os.path.join(a.results, model, ds, f"L{a.layer}H{h}", "step_*.json"))]
     return {r["step"]: r["llc"] for r in rows}
 

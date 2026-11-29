@@ -52,3 +52,9 @@ uv run python llc/plot.py --results results --model full-oginit4 --induction 3,6
 uv run python llc/compare.py --results results --heads 3,6 --out compare.png
 ```
 `compare.py` puts the full and no-GitHub models side by side.
+
+The estimates are also kept in the repo as CSV (one row per model, dataset, head and step, with the four per-chain values): `llc/data/rllc_induction_seed4.csv`. To rebuild it:
+```
+uv run modal run llc/estimate.py::export_csv --out llc/data/rllc_induction_seed4.csv
+```
+`compare.py` also reads this CSV with `--csv llc/data/rllc_induction_seed4.csv`.
