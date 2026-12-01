@@ -3,6 +3,9 @@ name = "data-refined-llc"
 version = "0.1.0"
 description = "Data-refined LLC experiments on tetrahedron-3m (Wang et al. 2024 replication)"
 requires-python = ">=3.11"
+# Local dependencies only. Packages used inside Modal functions (torch, transformers,
+# transformer_lens, numpy, pyarrow, requests) are pinned in each file's Modal image,
+# e.g. llc/common.py, training/train.py and training/make_init.py.
 dependencies = [
     "matplotlib>=3.9",
     "modal>=1.6.4",
