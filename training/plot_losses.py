@@ -52,28 +52,17 @@ def main(out: str = "seed4_losses.png", csv: str = ""):
 
     full, nogh = raw["seed-4 full"], raw["seed-4 no-GitHub"]
     colors = {"seed-4 full": "#257de0", "seed-4 no-GitHub": "#f47230"}
-    fig, (ax, axd) = plt.subplots(2, 1, figsize=(7, 5.2), sharex=True, height_ratios=[3, 1.3],
-                                  gridspec_kw={"hspace": 0.08})
+    fig, ax = plt.subplots(figsize=(7, 4))
     for label, x in raw.items():
         s, v = smooth(x, WINDOW)
         ax.plot(s, v, color=colors[label], lw=1.6, label=label)
-    ax.set_ylabel("training loss (nats/token)")
+    ax.set_ylabel("cross-entropy (nats/token)")
+    ax.set_xlabel("training step")
     ax.set_ylim(3.1, 4.2)
-    ax.text(0.99, 0.02, f"y-axis cut at 4.2; step-1 loss {full[0]:.2f}", transform=ax.transAxes,
-            ha="right", va="bottom", fontsize=8, color="#666666")
+    ax.set_xlim(0, STEPS)
     ax.legend(frameon=False, title=f"{WINDOW}-step moving average", title_fontsize=9, fontsize=9)
-
-    s, d = smooth(nogh - full, WINDOW)
-    axd.axhline(0, color="#9c9c9c", lw=0.8)
-    axd.plot(s, d, color="#333333", lw=1.2)
-    axd.set_ylabel("no-GitHub − full\n(nats/token)", fontsize=9)
-    axd.set_xlabel("training step")
-    lim = 1.1 * np.abs(d[s >= 2000]).max()
-    axd.set_ylim(-lim, lim)
-    axd.set_xlim(0, STEPS)
-    for a in (ax, axd):
-        a.spines[["top", "right"]].set_visible(False)
-        a.grid(axis="y", color="#e6e6e6", lw=0.6)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", color="#e6e6e6", lw=0.6)
     fig.savefig(out, dpi=200, bbox_inches="tight")
 
     for lo, hi in [(9_001, 10_000), (19_001, 20_000), (29_001, 30_000), (49_001, 50_000)]:
